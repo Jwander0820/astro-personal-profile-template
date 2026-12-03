@@ -127,7 +127,7 @@ test('名片三種 PNG 尺寸與 QR 網址正確，OG 封面可隨 ZIP 搬移', 
   await expect(page.frameLocator('#profile-preview').locator('meta[property="og:image"]')).toHaveAttribute('content', /^blob:/);
 });
 
-test('Studio 預填專案部署網址，可產生名片並保留自訂網址', async ({ page }, testInfo) => {
+test('Studio 僅採用已確認的建議網址，保留自訂網址與清空狀態', async ({ page }, testInfo) => {
   const defaultUrl = 'https://someuser.github.io/astro-personal-profile-template/';
   await page.route('**/studio/', async (route) => {
     const response = await route.fetch();
@@ -147,6 +147,12 @@ test('Studio 預填專案部署網址，可產生名片並保留自訂網址', a
   await page.getByRole('tab', { name: '完成設定' }).click();
   const urlInput = page.getByLabel('正式網站網址', { exact: true });
   const card = page.locator('[data-studio-share]');
+  await expect(urlInput).toHaveValue('');
+  await expect(page.locator('#suggested-url')).toHaveText(defaultUrl);
+  await expect(card.locator('[data-share-download]')).toBeDisabled();
+  const untouched = await downloadSettings(page);
+  expect(JSON.parse(new TextDecoder().decode(untouched.get('profile.answers.json'))).sharing.publicUrl).toBe('');
+  await page.getByRole('button', { name: '採用建議網址' }).click();
   await expect(urlInput).toHaveValue(defaultUrl);
   // Card rendering waits on fonts and the avatar; match the other card tests.
   await expect(card.locator('[data-share-download]')).toBeEnabled({ timeout: 15000 });
@@ -166,10 +172,15 @@ test('Studio 預填專案部署網址，可產生名片並保留自訂網址', a
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
   await expect(urlInput).toHaveValue('https://jwander.net');
-  await page.getByRole('button', { name: '使用預設網址' }).click();
+  await page.getByRole('button', { name: '採用建議網址' }).click();
   await expect(urlInput).toHaveValue(defaultUrl);
   await page.getByRole('button', { name: '撤銷', exact: true }).click();
   await expect(urlInput).toHaveValue('https://jwander.net');
+  await urlInput.fill('');
+  await expect.poll(async () => (await storedDraft(page)).answers.sharing.publicUrl).toBe('');
+  await page.reload();
+  await page.getByRole('tab', { name: '完成設定' }).click();
+  await expect(urlInput).toHaveValue('');
 });
 
 test('首頁僅顯示 QR Code，支援鍵盤關閉、預覽更新與 390px 行動版', async ({ page }, testInfo) => {
@@ -206,10 +217,14 @@ test('首頁僅顯示 QR Code，支援鍵盤關閉、預覽更新與 390px 行�
   await expect(preview.locator('[data-profile-qr-link]')).toBeHidden();
   await page.getByLabel('正式網站網址', { exact: true }).fill('https://cards.example/profile/');
   await expect(qr).toBeVisible();
-  await page.getByLabel('在公開首頁顯示 QR Code').uncheck();
+  await page.locator('#edit-share-enabled').click();
+  await expect(page.locator('#share-enabled')).toBeFocused();
+  await page.locator('label.switch:has(#share-enabled)').click();
   await expect(preview.locator('#profile-share-dialog')).not.toBeVisible();
   await expect(preview.locator('#profile-share-toggle')).toBeHidden();
   await expect.poll(async () => (await storedDraft(page)).answers.sharing.enabled).toBe(false);
+  await page.locator('#edit-share-url').click();
+  await expect(page.getByLabel('正式網站網址', { exact: true })).toBeFocused();
   const entries = await downloadSettings(page);
   expect(JSON.parse(new TextDecoder().decode(entries.get('profile.answers.json'))).sharing.enabled).toBe(false);
   await page.reload();
@@ -217,7 +232,8 @@ test('首頁僅顯示 QR Code，支援鍵盤關閉、預覽更新與 390px 行�
   await expect(page.getByLabel('在公開首頁顯示 QR Code')).not.toBeChecked();
   await expect(preview.locator('#profile-share-toggle')).toBeHidden();
   await expect(page.locator('[data-studio-share] [data-share-download]')).toBeEnabled({ timeout: 15000 });
-  await page.getByLabel('在公開首頁顯示 QR Code').check();
+  await page.getByRole('tab', { name: '其它功能' }).click();
+  await page.locator('label.switch:has(#share-enabled)').click();
   await expect(preview.locator('#profile-share-toggle')).toBeVisible();
 });
 
@@ -229,13 +245,19 @@ test('公開 HTTPS 首頁未填正式網址時，QR 使用目前路徑且不載�
     await route.fulfill({ response: await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` }) });
   });
   await page.goto('https://public.example/?source=test#about');
+  await expect(page.locator('footer .footer-template-link')).toHaveAttribute('href', 'https://github.com/jwander0820/astro-personal-profile-template');
   await page.getByRole('button', { name: '顯示網站 QR Code' }).click();
   const qr = page.locator('[data-profile-qr-stage] canvas');
   await expect(qr).toHaveAttribute('aria-label', 'QR Code 指向 https://public.example/');
   const png = PNG.sync.read(Buffer.from(await qr.evaluate((canvas) => canvas.toDataURL().split(',')[1]), 'base64'));
   expect(jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data).toBe('https://public.example/');
   expect(scripts.some((url) => /share-card-canvas|\/profile-share\.js/.test(url))).toBe(false);
+  await expect(page.locator('[data-qr-name]')).toHaveText(await page.locator('h1').innerText());
   await page.screenshot({ path: testInfo.outputPath('qr-desktop.png') });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: '複製網址' }).click();
+  await expect(page.locator('[data-profile-qr-status]')).toHaveText('已複製網站網址');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://public.example/');
 });
 
 test('無效正式網址禁止下載，跨站頭像失敗仍可產生名片', async ({ page }) => {

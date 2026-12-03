@@ -255,12 +255,10 @@ export function mountOnlineStudio() {
   const localApi = createStudioApiClient(bootstrap.localApiUrl);
   const initialAnswers = normalizeDraft(bootstrap.initialAnswers);
   const defaultPublicUrl = bootstrap.defaultPublicUrl || '';
-  if (!String(initialAnswers.sharing.publicUrl || '').trim()) initialAnswers.sharing.publicUrl = defaultPublicUrl;
   const draftStore = createDraftStore(bootstrap.draftScope, initialAnswers);
   const imageFiles = new Map();
   const objectUrls = new Map();
   let state = normalizeDraft(draftStore.initial, initialAnswers);
-  if (!String(state.sharing.publicUrl || '').trim()) state.sharing.publicUrl = initialAnswers.sharing.publicUrl;
   let history;
   let busy = false;
   let saveSequence = 0;
@@ -275,8 +273,16 @@ export function mountOnlineStudio() {
   const preview = document.querySelector('#profile-preview');
   const saveProjectButton = document.querySelector('#save-project');
   const defaultUrlButton = document.querySelector('#use-default-public-url');
-  defaultUrlButton.hidden = !defaultPublicUrl;
-  defaultUrlButton.title = defaultPublicUrl;
+  document.querySelector('.share-url-suggestion').hidden = !defaultPublicUrl;
+  document.querySelector('#suggested-url').textContent = defaultPublicUrl;
+  document.querySelector('#edit-share-enabled').addEventListener('click', () => {
+    activateTab('features');
+    document.querySelector('#share-enabled').focus();
+  });
+  document.querySelector('#edit-share-url').addEventListener('click', () => {
+    activateTab('finish');
+    document.querySelector('[data-bind="sharing.publicUrl"]').focus();
+  });
   defaultUrlButton.addEventListener('click', () => {
     state.sharing.publicUrl = defaultPublicUrl;
     syncStaticControls();

@@ -1,17 +1,35 @@
 .profile-share-toggle { position: fixed; top: 4.65rem; right: 1.25rem; z-index: var(--z-floating, 30); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #dce3eb); background: var(--card, #fff); color: var(--ink, #253344); cursor: pointer; box-shadow: 0 8px 22px #13233312; }
 .profile-share-toggle[hidden], .share-card-panel [hidden] { display: none; }
-.profile-share-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid #dce3eb; border-radius: 8px; background: var(--card, #fff); color: var(--ink, #253344); box-sizing: border-box; overflow: auto; }
-.profile-qr-stage { display: grid; place-items: center; }
-.profile-qr-stage canvas { display: block; width: 320px; max-width: 100%; height: auto; aspect-ratio: 1; }
-.profile-qr-link { display: block; overflow-wrap: anywhere; color: inherit; font-size: .85rem; }
-.profile-qr-link[hidden] { display: none; }
-.profile-share-dialog::backdrop { background: #132333a8; }
-.share-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.share-dialog-heading p { font: 600 .7rem system-ui; letter-spacing: 0; margin: 0 0 .4rem; }
-.share-dialog-heading h2 { font-size: 1.4rem; margin: 0; }
-.share-dialog-heading button, .share-card-panel button, .share-card-panel select { font: inherit; color: inherit; background: transparent; border: 1px solid #95a3b5; border-radius: 9px; padding: .65rem .8rem; min-height: 44px; cursor: pointer; }
+.profile-share-dialog {
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(var(--accent-soft), transparent 150px), var(--paper);
+  color: var(--ink);
+  box-sizing: border-box;
+  box-shadow: 0 24px 80px #13233340;
+  overflow: auto;
+}
+.profile-share-dialog::backdrop { background: #17122499; backdrop-filter: blur(5px); }
+.share-dialog-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; overflow-wrap: anywhere; }
+.share-dialog-heading img { flex: none; border-radius: 50%; object-fit: cover; border: 2px solid var(--avatar-border); }
+.share-dialog-heading form { margin-left: auto; align-self: start; }
+.share-dialog-heading h2, .share-dialog-heading span { font: 500 .8rem/1.5 var(--font-body); color: var(--muted); margin: 0; }
+.share-dialog-heading strong { display: block; font: 700 1.35rem/1.4 var(--font-display); }
+.profile-share-dialog button { min-height: 44px; border: 0; background: var(--accent-soft); color: var(--ink); cursor: pointer; font: 600 .85rem var(--font-body); }
+.share-dialog-heading button { width: 44px; border-radius: 50%; background: var(--card); }
+.profile-share-dialog button:hover, .profile-share-toggle:hover { color: var(--accent); }
+.profile-qr-stage { display: grid; place-items: center; background: #fff; border-radius: 18px; }
+.profile-qr-stage canvas { display: block; width: min(100%, 320px, 47dvh) !important; height: auto !important; aspect-ratio: 1; border-radius: 16px; }
+.profile-share-dialog .share-card-status { text-align: center; color: var(--muted); margin: 14px 0; }
+.profile-qr-actions:not([hidden]) { display: flex; align-items: center; gap: 12px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.profile-qr-link { flex: 1; overflow-wrap: anywhere; color: inherit; font-size: .85rem; text-underline-offset: 3px; }
+.profile-qr-actions button { flex: none; padding: 0 12px; border-radius: 12px; }
+.share-card-panel button, .share-card-panel select { font: inherit; color: inherit; background: transparent; border: 1px solid #95a3b5; border-radius: 9px; padding: .65rem .8rem; min-height: 44px; cursor: pointer; }
 .share-card-panel button:disabled { opacity: .45; cursor: default; }
-.share-card-panel button:focus-visible, .profile-share-toggle:focus-visible, .share-dialog-heading button:focus-visible { outline: 3px solid #547fc2; outline-offset: 3px; }
+.share-card-panel button:focus-visible, .profile-share-toggle:focus-visible, .profile-share-dialog button:focus-visible { outline: 3px solid #547fc2; outline-offset: 3px; }
 .share-card-panel { min-width: 0; }
 .share-card-tools { display: flex; align-items: end; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .share-card-tools label { display: grid; gap: .4rem; font-size: .85rem; min-width: 0; }
@@ -23,4 +41,4 @@
 .share-card-actions button:first-child { background: #253344; color: #fff; border-color: #253344; }
 .share-card-links a { font-size: .8rem; color: inherit; text-underline-offset: 3px; }
 .share-card-links { gap: .8rem; }
-@media (max-width: 480px) { .profile-share-toggle { right: 1rem; top: 4.4rem; } .profile-share-dialog { padding: 16px; } .share-dialog-heading h2 { font-size: 1.1rem; } }
+@media (max-width: 480px) { .profile-share-toggle { right: 1rem; top: 4.4rem; } .profile-share-dialog { padding: 16px; } }

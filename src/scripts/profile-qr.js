@@ -7,11 +7,24 @@ export function mountProfileShare() {
   const stage = dialog.querySelector('[data-profile-qr-stage]');
   const status = dialog.querySelector('[data-profile-qr-status]');
   const link = dialog.querySelector('[data-profile-qr-link]');
+  const actions = dialog.querySelector('.profile-qr-actions');
+  const avatar = dialog.querySelector('[data-qr-avatar]');
+  avatar.addEventListener('error', () => { avatar.hidden = true; });
+  avatar.addEventListener('load', () => { avatar.hidden = false; });
   const getProfile = () => JSON.parse(document.querySelector('[data-share-profile]')?.dataset.shareProfile || '{}');
   let sequence = 0;
 
   async function refresh() {
     const request = ++sequence;
+    const profile = getProfile();
+    dialog.querySelector('[data-qr-name]').textContent = profile.name;
+    dialog.querySelector('[data-qr-title]').textContent = profile.title;
+    if (profile.avatar !== avatar.getAttribute('src')) {
+      avatar.hidden = true;
+      if (profile.avatar) avatar.src = profile.avatar;
+      else avatar.removeAttribute('src');
+    }
+    actions.hidden = true;
     stage.replaceChildren();
     link.hidden = true;
     link.removeAttribute('href');
@@ -20,7 +33,7 @@ export function mountProfileShare() {
     status.textContent = '正在載入 QR Code…';
     try {
       const fallback = window.parent === window ? `${location.origin}${location.pathname}` : '';
-      const publicUrl = normalizePublicUrl(getProfile().sharing?.publicUrl || fallback);
+      const publicUrl = normalizePublicUrl(profile.sharing?.publicUrl || fallback);
       if (!publicUrl) {
         status.textContent = '尚未設定正式網站網址。';
         return;
@@ -35,6 +48,7 @@ export function mountProfileShare() {
       link.href = publicUrl;
       link.textContent = publicUrl;
       link.hidden = false;
+      actions.hidden = false;
       status.textContent = '掃描 QR Code 開啟網站';
     } catch {
       if (request !== sequence) return;
@@ -43,6 +57,16 @@ export function mountProfileShare() {
       if (request === sequence) stage.setAttribute('aria-busy', 'false');
     }
   }
+
+  dialog.querySelector('[data-qr-copy]').addEventListener('click', async () => {
+    const request = sequence;
+    try {
+      await navigator.clipboard.writeText(link.href);
+      if (request === sequence) status.textContent = '已複製網站網址';
+    } catch {
+      if (request === sequence) status.textContent = '請長按或選取下方網址複製';
+    }
+  });
 
   const sync = () => {
     button.hidden = getProfile().sharing?.enabled === false;

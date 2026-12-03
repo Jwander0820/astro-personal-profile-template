@@ -275,6 +275,14 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
             <div class="panel-heading">
               <div><p class="step-label">STEP 05</p><h2>放進一些不是自介、但很好玩的東西</h2></div>
             </div>
+            <section class="feature-card">
+              <div class="feature-card__heading">
+                <div><p class="mini-label">QR CODE</p><h3>首頁 QR Code 名片</h3></div>
+                <label class="switch"><input id="share-enabled" type="checkbox" data-bind="sharing.enabled" data-boolean aria-label="在公開首頁顯示 QR Code" aria-describedby="share-enabled-hint" /><span></span><b>啟用</b></label>
+              </div>
+              <p id="share-enabled-hint">在首頁右上角的明暗模式按鈕下方顯示名片。預設掃碼開啟目前的首頁。</p>
+              <button type="button" id="edit-share-url" class="button button--quiet feature-route-link">設定固定網址與下載名片 →</button>
+            </section>
             <div class="feature-grid">
               <section class="feature-card">
                 <div class="feature-card__heading">
@@ -329,10 +337,13 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
               <p class="mini-label">YOUR PROFILE, READY TO SHARE</p>
               <h3>名片與社群分享圖</h3>
               <p>把自介製作成方形名片、直式分享圖或橫式封面。</p>
-              <label class="field"><span>正式網站網址</span><input type="url" aria-label="正式網站網址" aria-describedby="share-url-hint" data-bind="sharing.publicUrl" maxlength="500" placeholder="https://yourname.github.io/profile/" /><small id="share-url-hint">包含專案路徑，可改成自訂網域。請確認與實際部署網址一致。</small></label>
-              <button type="button" id="use-default-public-url" class="button button--small button--ghost" hidden>使用預設網址</button>
-              <label class="share-setting"><input type="checkbox" data-bind="sharing.enabled" data-boolean aria-describedby="share-enabled-hint" />在公開首頁顯示 QR Code</label>
-              <p id="share-enabled-hint" class="share-card-help">儲存設定並重新發布後生效。</p>
+              <label class="field"><span>正式網站網址</span><input type="url" aria-label="正式網站網址" aria-describedby="share-url-hint" data-bind="sharing.publicUrl" maxlength="500" placeholder="https://yourname.github.io/profile/" /><small id="share-url-hint">留空時，首頁 QR Code 會使用訪客當下開啟的網址。下載名片前，請填入或確認公開 HTTPS 網址。</small></label>
+              <div class="share-url-suggestion" hidden>
+                <span>建議網址（請確認是你的網站）</span>
+                <bdi id="suggested-url"></bdi>
+                <button type="button" id="use-default-public-url" class="button button--small button--ghost">採用建議網址</button>
+              </div>
+              <button type="button" id="edit-share-enabled" class="button button--quiet">到「05 其它功能」調整首頁名片開關 →</button>
               <label class="share-setting"><input type="checkbox" data-bind="sharing.showTemplateCredit" data-boolean />分享圖附上開源模板 GitHub 連結</label>
               <ShareCardPanel studio />
               <details class="social-image-settings">

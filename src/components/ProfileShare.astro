@@ -5,10 +5,21 @@ import '../styles/share-card.css';
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16c0-3 6-3 6 0m3-7h5m-5 4h5m-5 4h3"/></svg>
 </button>
 <dialog id="profile-share-dialog" class="profile-share-dialog" aria-labelledby="profile-share-title" closedby="any">
-  <div class="share-dialog-heading"><h2 id="profile-share-title">網站 QR Code</h2><form method="dialog"><button type="submit" autofocus aria-label="關閉 QR Code">關閉 ✕</button></form></div>
+  <div class="share-dialog-heading">
+    <img data-qr-avatar alt="" width="52" height="52" hidden />
+    <div>
+      <h2 id="profile-share-title">網站 QR Code</h2>
+      <strong data-qr-name></strong>
+      <span data-qr-title></span>
+    </div>
+    <form method="dialog"><button type="submit" autofocus aria-label="關閉 QR Code">✕</button></form>
+  </div>
   <div class="profile-qr-stage" data-profile-qr-stage aria-busy="false"></div>
   <p class="share-card-status" data-profile-qr-status role="status" aria-live="polite"></p>
-  <a class="profile-qr-link" data-profile-qr-link hidden></a>
+  <div class="profile-qr-actions" hidden>
+    <a class="profile-qr-link" data-profile-qr-link hidden></a>
+    <button type="button" data-qr-copy>複製網址</button>
+  </div>
 </dialog>
 <script>
   import { mountProfileShare } from '../scripts/profile-qr.js';

@@ -1150,6 +1150,8 @@ code {
 .preset-grid small { line-height: 1.5; color: #536171; }
 .section-visibility label { display: inline-flex; align-items: center; gap: .4rem; margin: .4rem .8rem .4rem 0; }
 .share-studio-card { margin: 1rem 0; }
+.share-url-suggestion:not([hidden]) { display: grid; justify-items: start; gap: .4rem; margin: .75rem 0; font-size: .85rem; overflow-wrap: anywhere; }
+.share-url-suggestion bdi { font-weight: 600; }
 .share-setting { display: flex; gap: .5rem; align-items: center; font-size: .85rem; margin: 1rem 0; }
 .social-image-settings { margin-top: 1.2rem; font-size: .85rem; }
 .social-image-settings summary { cursor: pointer; }

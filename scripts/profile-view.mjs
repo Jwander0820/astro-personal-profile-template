@@ -10,6 +10,7 @@
 //   { slot }                    filled by an Astro slot on the formal page
 //   { dom }                     an existing DOM node, preview only
 import { embedFramePolicy, isSafeHttpUrl, isSafeInlineEmbedUrl, isSafeProfileUrl } from './content-safety.mjs';
+import { TEMPLATE_REPOSITORY } from './profile-sharing.mjs';
 
 export const HOME_SECTIONS = ['about', 'turntable', 'links', 'fortune', 'notion'];
 export const SLOT_COMMENT = /<!--profile-slot:([a-z][a-z0-9-]*)-->/g;
@@ -216,6 +217,8 @@ export function createProfileViews(icons) {
   function footer({ name, year = new Date().getFullYear(), studioEnabled = false, studioHref }) {
     return h('footer', {},
       h('span', {}, `© ${year} ${name}`),
+      h('a', { class: 'footer-template-link', href: TEMPLATE_REPOSITORY, target: '_blank', rel: 'noopener noreferrer' },
+        icon('github', 15), ' 模板原始碼'),
       studioEnabled && h('a', { class: 'footer-studio-link', href: studioHref },
         h('span', { 'aria-hidden': 'true' }, '↗'), ' 線上 Studio'));
   }
