@@ -212,6 +212,7 @@ function splitList(value, maximum = 20) {
 
 function normalizeDraft(value, fallback = {}) {
   const draft = clone(value);
+  if (draft.playlist) draft.playlist.style ??= 'default';
   draft.appearance ||= clone(APPEARANCE_DEFAULTS);
   draft.appearance.fontScale ??= APPEARANCE_DEFAULTS.fontScale;
   draft.appearance.smallTextScale ??= APPEARANCE_DEFAULTS.smallTextScale;
@@ -953,7 +954,7 @@ export function mountOnlineStudio() {
 
   document.querySelector('#playlist-enabled').addEventListener('change', (event) => {
     state.playlist = event.currentTarget.checked
-      ? { youtubePlaylistId: '', title: 'PLAY！', description: '按下唱針，隨機抽一首歌。' }
+      ? { youtubePlaylistId: '', title: 'PLAY！', description: '按下唱針，隨機抽一首歌。', style: 'default' }
       : null;
     syncStaticControls();
     renderPreview();

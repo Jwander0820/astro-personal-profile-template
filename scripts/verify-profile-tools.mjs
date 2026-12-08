@@ -643,6 +643,10 @@ test('套用回答檔與 Studio 單項儲存', async () => {
   result = await applyProfileAnswers(temporaryRoot, answers);
   assert.equal(result.blocks.find((block) => block.id === 'fortune')?.data.title, answers.fortune.title);
   assert.equal(result.fortunes.length, answers.fortune.fortunes.length);
+  const playlist = { youtubePlaylistId: 'PL1234567890abcdef', style: 'silver-violet' };
+  const styled = await applyProfileAnswers(temporaryRoot, { version: 1, applyMode: 'merge', playlist });
+  assert.equal(styled.blocks.find((block) => block.id === 'turntable').data.turntableStyle, playlist.style);
+  assert.equal(createProfileAnswersFromStudioContent(styled).playlist.style, playlist.style);
   social = await saveStudioLink(temporaryRoot, 'studio-social-instagram', {
     title: 'Instagram',
     url: 'https://www.instagram.com/example',
@@ -871,6 +875,7 @@ test('遠端圖片來源與欄位驗證', async () => {
   assert.equal(home.aboutHeading, 'Profile');
   assert.equal(turntable.data.playlistId, 'PL1234567890abcdef');
   assert.equal(turntable.data.continuousPlayback, false);
+  assert.equal(turntable.data.turntableStyle, 'silver-violet');
   assert.equal(about.body, 'Updated card.');
   assert.equal(extractYoutubePlaylistId('https://music.youtube.com/playlist?list=PLabcdefghij1234'), 'PLabcdefghij1234');
   assert.equal(

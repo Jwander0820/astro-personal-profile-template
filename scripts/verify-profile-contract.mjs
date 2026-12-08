@@ -6,6 +6,7 @@ import {
   APPLY_MODES,
   EMBED_URL_MAX_LENGTH,
   PROFILE_ANSWER_VERSION,
+  TURNTABLE_STYLES,
 } from './profile-contract.mjs';
 import { validateProfileAnswers } from './profile-answers.mjs';
 
@@ -37,6 +38,12 @@ assert.deepEqual(
   [APPEARANCE_RANGES.smallTextScale.minimum, APPEARANCE_RANGES.smallTextScale.maximum, APPEARANCE_DEFAULTS.smallTextScale],
 );
 assert.equal(schema.properties.embedBlocks.items.properties.url.maxLength, EMBED_URL_MAX_LENGTH);
+const playlistStyle = schema.properties.playlist.properties.style;
+assert.deepEqual(playlistStyle.enum, TURNTABLE_STYLES);
+assert.equal(playlistStyle.default, 'default');
+const playlist = { youtubePlaylistId: 'PL1234567890abcdef' };
+assert.equal(validateProfileAnswers({ ...example, playlist }).playlist.style, playlistStyle.default);
+assert.throws(() => validateProfileAnswers({ ...example, playlist: { ...playlist, style: 'invalid' } }), /唱盤樣式/);
 assert.equal(contentConfig.includes("from '../scripts/profile-contract.mjs'"), true);
 
 const validatedExample = validateProfileAnswers(example);

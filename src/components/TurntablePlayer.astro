@@ -1,14 +1,17 @@
 ---
+import type { TURNTABLE_STYLES } from '../../scripts/profile-contract.mjs';
+
 interface Props {
   playlistId: string;
   title: string;
   continuousPlayback: boolean;
+  turntableStyle: (typeof TURNTABLE_STYLES)[number];
 }
 
-const { playlistId, title, continuousPlayback } = Astro.props;
+const { playlistId, title, continuousPlayback, turntableStyle } = Astro.props;
 ---
 
-<div class="turntable-player" data-turntable-player data-playlist-id={playlistId} data-continuous-playback={String(continuousPlayback)}>
+<div class="turntable-player" data-turntable-player data-turntable-style={turntableStyle} data-playlist-id={playlistId} data-continuous-playback={String(continuousPlayback)}>
   <div class="turntable-player__deck">
     <div class="turntable-player__machine">
       <span class="turntable-player__status-light" aria-hidden="true"></span>

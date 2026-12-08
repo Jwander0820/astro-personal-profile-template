@@ -192,7 +192,8 @@
           ]
         },
         "title": { "type": ["string", "number"], "maxLength": 80 },
-        "description": { "type": ["string", "number"], "maxLength": 500 }
+        "description": { "type": ["string", "number"], "maxLength": 500 },
+        "style": { "enum": ["default", "silver-violet"], "default": "default" }
       }
     },
     "fortune": {

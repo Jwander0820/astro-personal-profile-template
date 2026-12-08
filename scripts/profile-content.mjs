@@ -7,6 +7,7 @@ import { loadFortuneBucket, replaceFortuneBucket } from './fortune-content.mjs';
 import { coerceDisplayText } from './text-values.mjs';
 import { assertThemeColor } from './theme-color.mjs';
 import { validateSharing } from './profile-sharing.mjs';
+import { TURNTABLE_STYLES } from './profile-contract.mjs';
 import {
   APPEARANCE_DEFAULTS,
   APPEARANCE_RANGES,
@@ -307,11 +308,15 @@ export async function saveStudioBlock(projectRoot, id, input) {
     };
     let next;
     if (safeId === 'turntable') {
+      if (input.turntableStyle !== undefined && !TURNTABLE_STYLES.includes(input.turntableStyle)) {
+        throw new Error('唱盤樣式包含不支援的值。');
+      }
       next = {
         ...common,
         layout: 'turntable',
         provider: 'youtube',
         playlistId: extractYoutubePlaylistId(input.playlist ?? input.playlistId ?? current.data.playlistId),
+        ...(input.turntableStyle !== undefined && { turntableStyle: input.turntableStyle }),
         continuousPlayback: input.continuousPlayback === undefined
           ? Boolean(current.data.continuousPlayback)
           : Boolean(input.continuousPlayback),
@@ -633,6 +638,7 @@ export async function applyProfileAnswers(projectRoot, rawInput, options = {}) {
       layout: 'turntable',
       provider: 'youtube',
       playlistId: input.playlist.youtubePlaylistId,
+      ...(input.playlist.style !== 'default' && { turntableStyle: input.playlist.style }),
       continuousPlayback: true,
       tags: [],
     }, input.playlist.description);

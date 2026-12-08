@@ -120,6 +120,12 @@ test('隔離播放器保留暫停、換曲、唱針進度與編輯中的播放�
   await expect(turntable).toHaveClass(/is-playing/);
   await expect(title).toHaveText(playingTitle);
   await expect(iframe).toBeVisible();
+  await page.locator('#tab-features').click();
+  await page.getByLabel('唱盤樣式').selectOption('silver-violet');
+  await expect(turntable).toHaveAttribute('data-turntable-style', 'silver-violet');
+  await expect(turntable).toHaveClass(/is-playing/);
+  expect(await frame.evaluate(() => window.instance)).toBe(instance);
+  await expect(title).toHaveText(playingTitle);
   await frame.evaluate(() => window.blockAutoplay());
   await expect(turntable.locator('[data-turntable-status]')).toContainText('請再按一次播放');
   await toggle.click();

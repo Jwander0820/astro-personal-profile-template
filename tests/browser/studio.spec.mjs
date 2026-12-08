@@ -504,6 +504,35 @@ test(`${width} px Studio 工具列捲動後仍可撤銷重做且不會水平溢�
 });
 }
 
+test('390 px 可切換唱盤樣式、匯出設定並關閉唱盤', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/studio/');
+  await page.locator('#tab-features').click();
+  const style = page.getByLabel('唱盤樣式');
+  const turntable = page.frameLocator('#profile-preview').locator('[data-turntable-player]');
+  await expect(style).toHaveValue('default');
+  await expect(turntable).toHaveAttribute('data-turntable-style', 'default');
+  await style.selectOption('silver-violet');
+  await expect(turntable).toHaveAttribute('data-turntable-style', 'silver-violet');
+  expect(await turntable.evaluate((node) => {
+    const machine = node.querySelector('.turntable-player__machine');
+    const needle = node.querySelector('.turntable-player__needle');
+    return machine.getBoundingClientRect().right <= node.ownerDocument.documentElement.clientWidth
+      && needle.getBoundingClientRect().bottom <= machine.getBoundingClientRect().bottom;
+  })).toBe(true);
+  await turntable.screenshot({ path: testInfo.outputPath('silver-violet-turntable.png'), animations: 'disabled' });
+
+  const zip = await downloadSettings(page);
+  const exported = JSON.parse(new TextDecoder().decode(zip.get('profile.answers.json')));
+  expect(exported.playlist.style).toBe('silver-violet');
+  await page.locator('#tab-features').click();
+  await style.selectOption('default');
+  await expect(turntable).toHaveAttribute('data-turntable-style', 'default');
+  await page.locator('#playlist-enabled').press('Space');
+  await expect(turntable).toHaveCount(0);
+  await expect(style).toBeHidden();
+});
+
 test('更新無關欄位會保留唱盤節點與抽籤結果', async ({ page }) => {
   await page.goto('/studio/');
   const preview = page.frameLocator('#profile-preview');

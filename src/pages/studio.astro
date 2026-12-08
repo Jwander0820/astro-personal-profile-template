@@ -291,6 +291,13 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
                 </div>
                 <div id="playlist-fields" class="feature-fields">
                   <label class="field"><span>播放清單網址或 ID</span><input type="text" maxlength="500" data-bind="playlist.youtubePlaylistId" /></label>
+                  <label class="field">
+                    <span>唱盤樣式</span>
+                    <select data-bind="playlist.style">
+                      <option value="default">預設樣式</option>
+                      <option value="silver-violet">銀紫黑膠</option>
+                    </select>
+                  </label>
                   <label class="field"><span>標題</span><input type="text" maxlength="80" data-bind="playlist.title" /></label>
                   <label class="field"><span>說明</span><textarea rows="3" maxlength="500" data-bind="playlist.description"></textarea></label>
                 </div>

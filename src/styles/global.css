@@ -521,6 +521,163 @@ h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 4vw, 
 
 @keyframes turntable-spin { to { transform: rotate(360deg); } }
 
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__machine {
+  --record-size: 73%;
+  --record-left: 4%;
+  --tonearm-length: 49cqw;
+  --arm-pivot-x: 85%;
+  --arm-top: 14%;
+  container-type: inline-size;
+  min-height: 0;
+  aspect-ratio: 5 / 4;
+  border: 1px solid #87919f;
+  border-bottom: 6px solid #594360;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 8% 9%, #647281 0 1px, #f6f8fa 2px, transparent 3px),
+    radial-gradient(circle at 92% 91%, #647281 0 1px, #f6f8fa 2px, transparent 3px),
+    linear-gradient(145deg, #f3f6fa, #b1bbc7 54%, #dce3eb 85%, #a1a9b8);
+  box-shadow: inset 0 0 0 2px #eef3f8, inset 0 0 0 4px #b7c0cb, 0 5px 12px #15152530;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__machine::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--arm-top) + 13px);
+  left: var(--arm-pivot-x);
+  width: clamp(34px, 18cqw, 64px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 32%, #4a535f, #1d242d 61%, #434c58 74%, #161c24 77%);
+  box-shadow: inset 0 0 0 1px #131922, 1px 3px 5px #17202b66;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__machine::after {
+  right: 7%;
+  bottom: 6%;
+  color: #37465d;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__platter {
+  padding: 3cqw;
+  background:
+    radial-gradient(circle, transparent 63%, #151b26 64% 65%, transparent 66% 68%, #171e29 69% 70%, #aeb6c2 71%),
+    repeating-conic-gradient(#aeb6c2 0deg 1deg, #2c3544 1deg 4deg);
+  box-shadow: 0 4px 9px #17202b72, 0 0 0 1px #657382, inset 0 0 0 1px #f0f2f5;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__record {
+  background:
+    repeating-radial-gradient(circle, transparent 0 2px, #1c102840 3px, #ead6ff1c 4px, transparent 5px 6px),
+    conic-gradient(from 20deg, #452553, #91639f, #572d65 37%, #331941 57%, #80518e 81%, #452553);
+  box-shadow: 0 0 0 1px #acb6c4, inset 0 0 0 2px #271534;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__record::after {
+  inset: 34%;
+  background: radial-gradient(circle, #92739f 0 12%, #392747 13% 48%, #bd9ece 49% 50%, #392747 51% 69%, #bd9ece 70%);
+  box-shadow: 0 0 0 1px #c1a4ce;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__tonearm {
+  top: var(--arm-top);
+  left: calc(var(--arm-pivot-x) - 22px);
+  height: calc(var(--tonearm-length) + 30px);
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__pivot {
+  border-color: #202731;
+  background: radial-gradient(circle at 35% 30%, #687686, #181e27 75%);
+  box-shadow: 0 2px 4px #1419239c;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__pivot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 45%;
+  width: 14px;
+  height: 28px;
+  transform: rotate(14deg);
+  transform-origin: bottom center;
+  border: 1px solid #28323d;
+  border-radius: 3px 3px 4px 4px;
+  background:
+    linear-gradient(90deg, #141a2355, transparent 35%, #ffffff45 55%, #10162066),
+    linear-gradient(#303943 0 26%, #9ba9b7 27% 67%, #252d38 68%);
+  box-shadow: 1px 2px 3px #10172180;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__arm {
+  top: 18px;
+  left: 7px;
+  width: 24px;
+  height: calc(100% - 37px);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(1px 2px 2px #1f25346b);
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__arm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#202830 0 13%, transparent 31%),
+    linear-gradient(110deg, #647486, #f2f5f9 45%, #acb7c6 65%, #eef3f8);
+  /* Keep the tube continuous in browsers with only polygon clipping. */
+  clip-path: polygon(
+    55% 0, 82% 0, 70% 18%, 66% 32%, 74% 48%, 75% 60%, 68% 70%, 56% 80%, 38% 90%, 20% 100%,
+    0 100%, 15% 90%, 32% 80%, 44% 70%, 51% 60%, 49% 48%, 42% 32%, 46% 18%
+  );
+  clip-path: shape(
+    from 55% 0, line to 82% 0,
+    curve to 74% 48% with 72% 19% / 59% 31%,
+    curve to 20% 100% with 87% 67% / 61% 80%,
+    line to 0 100%,
+    curve to 49% 48% with 32% 81% / 64% 67%,
+    curve to 55% 0 with 34% 31% / 48% 19%, close
+  );
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__needle {
+  left: 0;
+  bottom: 1px;
+  width: 15px;
+  height: 23px;
+  transform: rotate(28deg);
+  border: 1px solid #596675;
+  border-radius: 3px 3px 4px 4px;
+  background:
+    radial-gradient(ellipse 1px 2px at 50% 48%, #3b4857 90%, transparent),
+    radial-gradient(ellipse 1px 2px at 50% 72%, #3b4857 90%, transparent),
+    linear-gradient(90deg, #8190a2, #f5f7fa 34% 67%, #a1adbb);
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__needle::after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  left: 100%;
+  width: 7px;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #dce3ed;
+  box-shadow: 0 1px 1px #212b3966;
+}
+
+.turntable-player[data-turntable-style="silver-violet"] .turntable-player__tonearm:focus-visible .turntable-player__pivot {
+  outline: 3px solid #542365;
+  outline-offset: 4px;
+}
+
+.turntable-player[data-turntable-style="silver-violet"].is-playing .turntable-player__status-light {
+  background: #60e1ce;
+  box-shadow: 0 0 0 2px #29695f, 0 0 9px #168a7b;
+}
+
 footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 42px 4px 0; padding-top: 18px; color: var(--footer-color); border-top: 1px solid var(--footer-border); font-size: var(--text-xs); }
 .footer-template-link, .footer-studio-link { display: inline-flex; align-items: center; gap: 4px; color: var(--footer-color); font-weight: 700; text-decoration: none; }
 .footer-template-link:hover, .footer-studio-link:hover { color: var(--accent); }

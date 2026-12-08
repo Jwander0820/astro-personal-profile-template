@@ -3,6 +3,7 @@ export const APPLY_MODES = ['merge', 'replace'];
 export const HOME_SECTIONS = ['about', 'turntable', 'links', 'fortune', 'notion'];
 export const FONT_PRESETS = ['system', 'noto-sans-tc', 'noto-serif-tc', 'lxgw-wenkai-tc'];
 export const LINK_STYLES = ['primary', 'normal', 'subtle'];
+export const TURNTABLE_STYLES = /** @type {const} */ (['default', 'silver-violet']);
 export const IMAGE_BLOCK_PLACEMENTS = ['before-links', 'between-links-sections', 'after-sections'];
 export const IMAGE_BLOCK_LAYOUTS = ['full', 'split-left', 'split-right', 'poster'];
 export const IMAGE_BLOCK_ASPECTS = ['auto', 'landscape', 'square', 'portrait'];

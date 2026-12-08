@@ -34,6 +34,7 @@ function configureTurntableFeature(feature, playlist) {
   if (!playlistId || !player) return null;
 
   player.dataset.playlistId = playlistId;
+  player.dataset.turntableStyle = playlist.style === 'silver-violet' ? 'silver-violet' : 'default';
   delete player.dataset.turntableBound;
   delete player.dataset.turntableInitialized;
   delete player.dataset.turntableInitializing;
@@ -209,6 +210,7 @@ export function renderProfileDocument(root, answers, options) {
     && nextTurntable
     && retainedTurntable.dataset.playlistId === nextTurntable.dataset.playlistId
   ) {
+    retainedTurntable.dataset.turntableStyle = nextTurntable.dataset.turntableStyle;
     preserveFeature(retainedTurntable, nextTurntable);
   }
 

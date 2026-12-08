@@ -8,7 +8,7 @@ import { FORTUNE_GRADES } from '../scripts/fortune-content.mjs';
 import { normalizeThemeColor } from '../scripts/theme-color.mjs';
 import { parseYoutubePlaylistId } from '../scripts/youtube-playlist.mjs';
 import { validateSharing } from '../scripts/profile-sharing.mjs';
-import { APPEARANCE_DEFAULTS, APPEARANCE_RANGES, EMBED_URL_MAX_LENGTH } from '../scripts/profile-contract.mjs';
+import { APPEARANCE_DEFAULTS, APPEARANCE_RANGES, EMBED_URL_MAX_LENGTH, TURNTABLE_STYLES } from '../scripts/profile-contract.mjs';
 
 const imageSource = z.string().refine(
   isSafeImageSource,
@@ -99,6 +99,7 @@ const blocks = defineCollection({
     url: z.string().max(EMBED_URL_MAX_LENGTH).refine(isSafeHttpUrl, 'Embed URL must use http(s).').optional(),
     embedMode: z.enum(['preview', 'inline']).default('preview'),
     playlistId: youtubePlaylist.optional(),
+    turntableStyle: z.enum(TURNTABLE_STYLES).default('default'),
     continuousPlayback: z.boolean().default(true),
     height: z.number().int().min(320).max(1200).default(600),
     image: imageSource.optional(),

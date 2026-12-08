@@ -164,6 +164,8 @@ Studio 也接受 Notion 或 YouTube 複製出的整段 `<iframe>`，但只會保
 
 ## 黑膠唱盤隨機播放器
 
+在 Profile Studio 的「05 其它功能 → YouTube 播放清單」啟用唱盤後，可將「唱盤樣式」設為「預設樣式」或「銀紫黑膠」。設定會即時套用到預覽，並隨 JSON、ZIP 或本機儲存帶入網站。
+
 唱盤使用 YouTube 播放清單，不需要 API Key。可直接貼上 YouTube 提供的完整分享網址（包含 `&si=` 也可以），程式會自動取出 `list`；Profile Studio、AI 回答檔與手動修改 `src/content/blocks/turntable.md` 都支援：
 
 ```md
@@ -175,6 +177,7 @@ visible: true
 layout: turntable
 provider: youtube
 playlistId: https://youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx&si=分享參數
+turntableStyle: silver-violet
 continuousPlayback: true
 tags: [Shuffle, YouTube]
 ---
@@ -183,6 +186,7 @@ tags: [Shuffle, YouTube]
 ```
 
 - `playlistId`：可填完整 YouTube 播放清單網址或純 ID；載入時會自動解析 `list`，忽略 `si` 等其他參數。
+- Markdown 的 `turntableStyle` 與回答檔的 `playlist.style` 皆接受 `default`（預設樣式）與 `silver-violet`（銀紫黑膠），省略時使用預設樣式。
 - `continuousPlayback`：`true` 會在歌曲結束後隨機接續，`false` 則停止。
 - 播放器會等訪客按下唱針後才載入 YouTube。
 - 私人播放清單、禁止嵌入或有地區限制的影片可能無法播放。

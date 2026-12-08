@@ -20,6 +20,7 @@ import {
   IMAGE_BLOCK_POSITIONS,
   LINK_STYLES,
   PROFILE_ANSWER_VERSION,
+  TURNTABLE_STYLES,
 } from './profile-contract.mjs';
 
 export {
@@ -299,11 +300,12 @@ export function validateProfileAnswers(input) {
   }
 
   if (input.playlist !== null && input.playlist !== undefined && !isObject(input.playlist)) throw new Error('playlist 格式不正確。');
-  if (isObject(input.playlist)) assertAllowedKeys(input.playlist, ['youtubePlaylistId', 'title', 'description'], 'playlist');
+  if (isObject(input.playlist)) assertAllowedKeys(input.playlist, ['youtubePlaylistId', 'title', 'description', 'style'], 'playlist');
   const playlist = input.playlist === null || input.playlist === undefined ? null : {
     youtubePlaylistId: atAnswerPath('playlist.youtubePlaylistId', () => extractYoutubePlaylistId(input.playlist.youtubePlaylistId)),
     title: atAnswerPath('playlist.title', () => assertProvidedDisplayText(input.playlist.title, '播放清單名稱', { max: 80 }) || 'PLAY！'),
     description: atAnswerPath('playlist.description', () => assertProvidedDisplayText(input.playlist.description, '播放清單說明', { max: 500 }) || '按下唱針，隨機抽一首歌。'),
+    style: atAnswerPath('playlist.style', () => assertOptionalEnum(input.playlist.style, TURNTABLE_STYLES, '唱盤樣式', 'default')),
   };
 
   if (input.fortune !== undefined && !isObject(input.fortune)) throw new Error('fortune 格式不正確。');
@@ -515,6 +517,7 @@ export function createProfileAnswersFromStudioContent(content) {
       youtubePlaylistId: turntable.data.playlistId ?? '',
       title: turntable.data.title ?? 'PLAY！',
       description: turntable.body ?? '',
+      style: turntable.data.turntableStyle ?? 'default',
     } : null,
     fortune: {
       title: fortune?.data?.title ?? '今日手氣',
