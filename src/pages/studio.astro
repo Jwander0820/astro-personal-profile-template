@@ -326,23 +326,29 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
 
           <section class="editor-panel" id="panel-finish" role="tabpanel" aria-labelledby="tab-finish" hidden>
             <div class="panel-heading">
-              <div><p class="step-label">STEP 06</p><h2>完成並帶走你的設定</h2></div>
+              <div><p class="step-label">STEP 06</p><h2>確認內容與發布網站</h2></div>
             </div>
 
             <section class="completion-lead">
               <div>
-                <p class="mini-label">FULL SETTINGS PACKAGE</p>
-                <h3>下載完整設定包</h3>
-                <p>包含 <code>profile.answers.json</code> 與你從裝置上傳的圖片，是最完整、最適合備份與日後匯入的版本。</p>
+                <h3 id="finish-summary"></h3>
+                <p id="local-save-hint">草稿只存在這個瀏覽器。下載備份後，依指引將網站發布到自己的帳號。</p>
               </div>
-              <button class="button button--primary button--large" id="download-answers" type="button">下載設定包</button>
+              <button class="button button--primary" id="save-project" type="button" hidden>儲存到專案</button>
             </section>
-
             <div id="privacy-summary" class="privacy-summary" aria-live="polite"></div>
+            <div class="completion-actions">
+              <button class="button button--primary" id="download-answers" type="button">下載完整備份</button>
+              <label class="button button--quiet" for="import-answers">匯入備份</label>
+              <input id="import-answers" type="file" accept="application/json,.json,application/zip,.zip" hidden />
+              <button type="button" class="button button--quiet" id="review-preview">查看預覽</button>
+            </div>
+            <p class="finish-note">備份 ZIP 包含設定與使用中的上傳圖片。匯入 ZIP 或 JSON 只會更新草稿。</p>
+            <PublishGuide />
 
-            <section class="completion-card share-studio-card">
-              <p class="mini-label">YOUR PROFILE, READY TO SHARE</p>
-              <h3>名片與社群分享圖</h3>
+            <details class="finish-fold" id="share-options">
+              <summary>名片與社群分享圖</summary>
+              <section class="completion-card share-studio-card">
               <p>把自介製作成方形名片、直式分享圖或橫式封面。</p>
               <label class="field"><span>正式網站網址</span><input type="url" aria-label="正式網站網址" aria-describedby="share-url-hint" data-bind="sharing.publicUrl" maxlength="500" placeholder="https://yourname.github.io/profile/" /><small id="share-url-hint">留空時，首頁 QR Code 會使用訪客當下開啟的網址。下載名片前，請填入或確認公開 HTTPS 網址。</small></label>
               <div class="share-url-suggestion" hidden>
@@ -361,8 +367,9 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
                 <img id="studio-social-image" alt="目前保存的社群封面" hidden />
               </details>
             </section>
-
-            <div class="completion-grid">
+            </details>
+            <details class="finish-fold" id="advanced-options">
+              <summary>進階設定 · JSON 與 AI 匯入</summary>
               <section class="completion-card">
                 <p class="mini-label">JSON ONLY</p>
                 <h3>純文字設定</h3>
@@ -373,50 +380,27 @@ const previewHref = withStudioPreviewQuery(withBase('/'));
                 </div>
               </section>
 
-              <section class="completion-card">
-                <p class="mini-label">IMPORT</p>
-                <h3>匯入既有設定</h3>
-                <p>支援完整 ZIP 設定包或單一 JSON；只會更新目前草稿與預覽。</p>
-                <div class="completion-actions">
-                  <label class="button button--quiet" for="import-answers">選擇設定檔</label>
-                  <input id="import-answers" type="file" accept="application/json,.json,application/zip,.zip" hidden />
+              <div class="finish-card">
+                <p class="mini-label">AI PROFILE IMPORT</p>
+                <h3>匯入與 AI 討論後產生的設定</h3>
+                <p>貼上符合 <code>profile.answers.json</code> 的內容即可預覽；匯入只更新目前草稿，不會直接發布或寫入專案。</p>
+                <label class="field field--wide">
+                  <span>AI 產生的 JSON</span>
+                  <textarea id="ai-answers-json" rows="8" spellcheck="false" placeholder='{ "version": 1, "identity": { "displayName": "..." } }'></textarea>
+                </label>
+                <div class="finish-actions">
+                  <button class="button button--primary" id="import-ai-answers" type="button">驗證並載入草稿</button>
                 </div>
-              </section>
-
-              <section class="completion-card">
-                <p class="mini-label">LOCAL PROJECT</p>
-                <h3>儲存到本機專案</h3>
-                <p>使用 <code>npm run studio</code> 開啟時，可直接同步更新本機的自介與圖片；線上模式不會寫入 GitHub。</p>
-                <div class="completion-actions">
-                  <button class="button button--quiet" id="save-project" type="button" hidden>儲存到專案</button>
-                  <span class="local-save-hint" id="local-save-hint">目前是線上模式</span>
-                </div>
-              </section>
-
-              <section class="completion-card">
-                <p class="mini-label">RESET</p>
-                <h3>重新開始</h3>
+              </div>
+            </details>
+            <details class="finish-fold" id="reset-options">
+              <summary>還原預設設定</summary>
                 <p>捨棄這台裝置上的草稿，回到開啟 Studio 時載入的網站預設內容。</p>
                 <div class="completion-actions">
                   <button class="button button--quiet" id="reset-draft" type="button">還原成預設</button>
                 </div>
-              </section>
-            </div>
 
-            <PublishGuide />
-
-            <div class="finish-card">
-              <p class="mini-label">AI PROFILE IMPORT</p>
-              <h3>匯入與 AI 討論後產生的設定</h3>
-              <p>貼上符合 <code>profile.answers.json</code> 的內容即可預覽；匯入只更新目前草稿，不會直接發布或寫入專案。</p>
-              <label class="field field--wide">
-                <span>AI 產生的 JSON</span>
-                <textarea id="ai-answers-json" rows="8" spellcheck="false" placeholder='{ "version": 1, "identity": { "displayName": "..." } }'></textarea>
-              </label>
-              <div class="finish-actions">
-                <button class="button button--primary" id="import-ai-answers" type="button">驗證並載入草稿</button>
-              </div>
-            </div>
+            </details>
           </section>
         </div>
       </section>

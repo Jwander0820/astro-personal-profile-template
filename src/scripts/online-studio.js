@@ -282,6 +282,7 @@ export function mountOnlineStudio() {
   });
   document.querySelector('#edit-share-url').addEventListener('click', () => {
     activateTab('finish');
+    document.querySelector('#share-options').open = true;
     document.querySelector('[data-bind="sharing.publicUrl"]').focus();
   });
   defaultUrlButton.addEventListener('click', () => {
@@ -298,6 +299,14 @@ export function mountOnlineStudio() {
       await runExclusive(async () => { await registerImage(file, (path) => { state.media.socialImage = path; }); saved = true; });
       if (!saved) throw new Error('封面未能保存，請稍後再試；原本的封面仍保留。');
     },
+  });
+
+  document.querySelector('#share-options').addEventListener('toggle', (event) => {
+    if (event.target.open) shareCard.refresh();
+  });
+  document.querySelector('#review-preview').addEventListener('click', () => {
+    preview.focus({ preventScroll: true });
+    preview.scrollIntoView({ block: 'center' });
   });
 
   function showConflict() {
@@ -380,6 +389,11 @@ export function mountOnlineStudio() {
 
   function updatePrivacySummary() {
     const summary = document.querySelector('#privacy-summary');
+    document.querySelector('#finish-summary').textContent = [
+      state.identity.displayName || '尚未填寫名稱',
+      (state.socials.length + state.links.length) + ' 個連結',
+      state.sections.length + ' 張自介卡片',
+    ].join(' · ');
     const notices = [];
     if (String(state.identity.location || '').trim()) notices.push('公開地區');
     if ((state.socials || []).some((social) => String(social.url || '').toLowerCase().startsWith('mailto:'))) notices.push('公開 Email');
@@ -789,7 +803,9 @@ export function mountOnlineStudio() {
       localMode = true;
       saveProjectButton.hidden = false;
       const localSaveHint = document.querySelector('#local-save-hint');
-      if (localSaveHint) localSaveHint.textContent = '已連接本機專案';
+      localSaveHint.textContent = '已連接本機專案。儲存後仍需提交並推送，網站才會更新。';
+      document.querySelector('#panel-finish').classList.add('is-local');
+      document.querySelector('#download-answers').classList.replace('button--primary', 'button--quiet');
       document.querySelector('.browser-only-badge').innerHTML = '<span aria-hidden="true">●</span> 本機專案模式';
       status.textContent = '可直接儲存到本機專案';
     } catch {

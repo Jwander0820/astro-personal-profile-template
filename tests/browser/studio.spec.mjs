@@ -96,6 +96,7 @@ test('名片三種 PNG 尺寸與 QR 網址正確，OG 封面可隨 ZIP 搬移', 
   await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
   await page.goto('/studio/');
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   const card = page.locator('[data-studio-share]');
   const publicUrl = 'https://cards.example/my-profile/';
   await page.getByLabel('正式網站網址', { exact: true }).fill(publicUrl);
@@ -121,6 +122,7 @@ test('名片三種 PNG 尺寸與 QR 網址正確，OG 封面可隨 ZIP 搬移', 
   await expect.poll(async () => (await storedDraft(page)).answers.sharing.publicUrl).toBe(publicUrl);
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   await page.locator('.social-image-settings summary').click();
   await expect(page.locator('#studio-social-image')).toBeVisible();
   await expect.poll(() => page.locator('#studio-social-image').evaluate((image) => image.naturalWidth)).toBe(1200);
@@ -145,6 +147,7 @@ test('Studio 僅採用已確認的建議網址，保留自訂網址與清空狀�
   });
   await page.goto('/studio/');
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   const urlInput = page.getByLabel('正式網站網址', { exact: true });
   const card = page.locator('[data-studio-share]');
   await expect(urlInput).toHaveValue('');
@@ -171,6 +174,7 @@ test('Studio 僅採用已確認的建議網址，保留自訂網址與清空狀�
   expect(JSON.parse(new TextDecoder().decode(entries.get('profile.answers.json'))).sharing.publicUrl).toBe('https://jwander.net/');
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   await expect(urlInput).toHaveValue('https://jwander.net');
   await page.getByRole('button', { name: '採用建議網址' }).click();
   await expect(urlInput).toHaveValue(defaultUrl);
@@ -180,6 +184,7 @@ test('Studio 僅採用已確認的建議網址，保留自訂網址與清空狀�
   await expect.poll(async () => (await storedDraft(page)).answers.sharing.publicUrl).toBe('');
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   await expect(urlInput).toHaveValue('');
 });
 
@@ -196,6 +201,7 @@ test('首頁僅顯示 QR Code，支援鍵盤關閉、預覽更新與 390px 行�
   await expect(button).toBeFocused();
   await page.goto('/studio/');
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   await page.getByLabel('正式網站網址', { exact: true }).fill('https://cards.example/profile/');
   const preview = page.frameLocator('#profile-preview');
   await page.locator('#profile-preview').evaluate((frame) => frame.scrollIntoView({ block: 'start' }));
@@ -229,6 +235,7 @@ test('首頁僅顯示 QR Code，支援鍵盤關閉、預覽更新與 390px 行�
   expect(JSON.parse(new TextDecoder().decode(entries.get('profile.answers.json'))).sharing.enabled).toBe(false);
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   await expect(page.getByLabel('在公開首頁顯示 QR Code')).not.toBeChecked();
   await expect(preview.locator('#profile-share-toggle')).toBeHidden();
   await expect(page.locator('[data-studio-share] [data-share-download]')).toBeEnabled({ timeout: 15000 });
@@ -266,6 +273,7 @@ test('無效正式網址禁止下載，跨站頭像失敗仍可產生名片', as
   await page.goto('/studio/');
   await page.locator('[data-bind="media.avatar"]').fill('https://no-cors.example/avatar.png');
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
   const card = page.locator('[data-studio-share]');
   await page.getByLabel('正式網站網址', { exact: true }).fill('https://localhost:4321/');
   await expect(card.locator('[data-share-status]')).toContainText('不能使用本機網址', { timeout: 15000 });
@@ -280,10 +288,12 @@ test('發布助手切換平台、保存本地進度並開啟正式網址確認',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/studio/');
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
+  await page.getByRole('button', { name: '第一次發布' }).click();
   const guide = page.locator('[data-publish-guide]');
   await expect(guide.locator('[data-publish-platform="github"]')).toBeVisible();
   await expect(guide.locator('#publish-open-site')).toBeHidden();
-  await expect(guide.locator('#publish-confirm-site')).toBeDisabled();
+  await expect(guide.locator('#publish-confirm-site')).toBeEnabled();
   for (const id of ['repository', 'build', 'review', 'github-settings', 'github-deployed']) await guide.locator(`[data-publish-check="${id}"]`).check();
   await expect(guide.locator('#publish-progress')).toContainText('5 / 6');
   await page.getByLabel('正式網站網址', { exact: true }).fill('https://cards.example/profile/');
@@ -300,6 +310,8 @@ test('發布助手切換平台、保存本地進度並開啟正式網址確認',
   await expect(guide.locator('[data-publish-platform="cloudflare"]')).toContainText('SITE_URL');
   await page.reload();
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#share-options > summary').click();
+  await page.getByRole('button', { name: '第一次發布' }).click();
   await expect(guide.locator('#publish-provider')).toHaveValue('cloudflare');
   await expect(guide.locator('[data-publish-check="build"]')).toBeChecked();
   await page.getByLabel('正式網站網址', { exact: true }).fill('https://cards.example/another/');
@@ -681,6 +693,7 @@ test('Links 卡片可排序並個別選擇樣式', async ({ page }) => {
 
   await page.getByRole('tab', { name: '完成設定' }).click();
   const downloadPromise = page.waitForEvent('download');
+  await page.locator('#advanced-options > summary').click();
   await page.locator('#download-json').click();
   const download = await downloadPromise;
   const answers = JSON.parse(await readFile(await download.path(), 'utf8'));
@@ -722,6 +735,7 @@ test('其它功能可建立網頁內嵌並匯出設定', async ({ page }) => {
 
   await page.getByRole('tab', { name: '完成設定' }).click();
   const downloadPromise = page.waitForEvent('download');
+  await page.locator('#advanced-options > summary').click();
   await page.locator('#download-json').click();
   const download = await downloadPromise;
   const answers = JSON.parse(await readFile(await download.path(), 'utf8'));
@@ -759,6 +773,7 @@ test('匯入 merge 回答檔只更新指定欄位並轉為完整 Studio 草稿',
   await expect(page.locator('#featured-link-list .collection-item')).toHaveCount(browserFixtureAnswers.links.length);
   await page.locator('#tab-finish').click();
   const downloadPromise = page.waitForEvent('download');
+  await page.locator('#advanced-options > summary').click();
   await page.locator('#download-json').click();
   const download = await downloadPromise;
   const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
@@ -774,6 +789,7 @@ test('06 完成設定可下載 JSON、ZIP 並匯入既有回答檔', async ({ pa
   await expect(page.locator('#save-project')).toBeHidden();
 
   const jsonDownloadPromise = page.waitForEvent('download');
+  await page.locator('#advanced-options > summary').click();
   await page.locator('#download-json').click();
   const jsonDownload = await jsonDownloadPromise;
   expect(jsonDownload.suggestedFilename()).toBe('profile.answers.json');
@@ -859,6 +875,7 @@ test('移除卡片、AI 匯入與重設可撤銷及重做', async ({ page }) => 
   await page.locator('#redo-draft').click();
   await expect(page.locator('#featured-link-list .collection-item__title strong')).toHaveText(['Second link']);
   await page.getByRole('tab', { name: '完成設定' }).click();
+  await page.locator('#advanced-options > summary').click();
   await page.locator('#ai-answers-json').fill(JSON.stringify({ version: 1, identity: { displayName: '匯入的名字' } }));
   await page.locator('#import-ai-answers').click();
   await expect(page.frameLocator('#profile-preview').locator('h1')).toHaveText('匯入的名字');
@@ -866,6 +883,7 @@ test('移除卡片、AI 匯入與重設可撤銷及重做', async ({ page }) => 
   await expect(page.frameLocator('#profile-preview').locator('h1')).toHaveText(browserFixtureAnswers.identity.displayName);
   await page.locator('#redo-draft').click();
   page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-options > summary').click();
   await page.locator('#reset-draft').click();
   await page.locator('#undo-draft').click();
   await expect(page.frameLocator('#profile-preview').locator('h1')).toHaveText('匯入的名字');
@@ -922,6 +940,9 @@ test('本機儲存排除舊圖片並保留寫入交易及 ZIP 再匯出', async 
     await expect(linkEditor.getByRole('textbox', { name: '自訂 icon 圖片網址或路徑' })).toHaveValue('/images/saved-icon.png');
     await page.getByRole('tab', { name: '完成設定' }).click();
     page.once('dialog', (dialog) => dialog.accept());
+    await page.locator('[data-guide-mode="update"]').click();
+    await expect(page.locator('.local-instruction')).toBeVisible();
+    await expect(page.locator('.online-instruction summary')).toBeHidden();
     await page.locator('#save-project').click();
     await expect.poll(() => Boolean(releasePlan)).toBe(true);
     await expect(page.locator('#online-editor')).toHaveAttribute('inert', '');
@@ -1126,4 +1147,36 @@ test('圖片儲存失敗不留下可匯出或寫入的失敗圖片', async ({ pa
   await expect(page.locator('#online-toast')).toContainText('測試空間不足');
   await expect(page.locator('[data-bind="media.avatar"]')).toHaveValue(browserFixtureAnswers.media.avatar);
   expect([...(await downloadSettings(page)).keys()]).toEqual(['profile.answers.json']);
+});
+
+test('手機完成頁收合進階功能，更新網站略過首次設定且進度獨立', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/studio/');
+  await page.locator('#tab-finish').click();
+  for (const selector of ['#guide-steps', '#download-json', '#reset-draft', '[data-studio-share]', '#save-project']) {
+    await expect(page.locator(selector)).toBeHidden();
+  }
+  await expect(page.locator('#finish-summary')).toContainText('個連結');
+  await page.locator('#panel-finish').screenshot({ path: testInfo.outputPath('finish-mobile.png') });
+  await page.locator('[data-guide-mode="first"]').click();
+  await expect(page.locator('.step-help[open]')).toHaveCount(1);
+  await page.locator('[data-publish-check="repository"]').check();
+  await expect(page.locator('.online-instruction summary')).toBeVisible();
+  await page.locator('[data-publish-check="build"]').check();
+  await page.locator('[data-guide-mode="update"]').click();
+  await expect(page.locator('[data-publish-check="repository"]')).toBeHidden();
+  await expect(page.locator('[data-publish-check="github-settings"]')).toBeHidden();
+  await expect(page.locator('#publish-progress')).toContainText('0 / 4');
+  await page.locator('.online-instruction summary').click();
+  await expect(page.locator('#guide-steps pre')).toBeVisible();
+  await page.locator('#publish-confirm-site').check();
+  await expect(page.locator('#publish-progress')).toContainText('1 / 4');
+  await page.locator('#new-update').click();
+  await expect(page.locator('#publish-progress')).toContainText('0 / 4');
+  await page.locator('#publish-provider').selectOption('cloudflare');
+  await expect(page.locator('[data-publish-check="cloudflare-repository"]')).toBeHidden();
+  await expect(page.locator('#publish-progress')).toContainText('0 / 4');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#review-preview').click();
+  await expect(page.locator('#profile-preview')).toBeInViewport();
 });

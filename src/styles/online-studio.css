@@ -672,13 +672,6 @@ code {
 
 .completion-lead .button { flex: 0 0 auto; }
 
-.completion-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
 .completion-card {
   display: flex;
   min-height: 205px;
@@ -694,11 +687,6 @@ code {
   gap: .55rem;
   margin-top: auto;
   padding-top: 1rem;
-}
-
-.local-save-hint {
-  color: var(--studio-muted);
-  font-size: .72rem;
 }
 
 .privacy-summary {
@@ -1105,8 +1093,7 @@ code {
   .field-grid,
   .collection-item__fields,
   .feature-grid,
-  .media-grid,
-  .completion-grid { grid-template-columns: 1fr; }
+  .media-grid { grid-template-columns: 1fr; }
   .field--wide { grid-column: auto; }
   .appearance-card { grid-template-columns: 1fr; }
   .collection-heading { align-items: flex-end; }
@@ -1159,7 +1146,9 @@ code {
 .publish-guide { margin: 1.2rem 0; }
 .publish-guide a { overflow-wrap: anywhere; }
 .publish-steps { padding-left: 1.4rem; }
-.publish-steps li { padding: .5rem 0 1rem .35rem; }
+.publish-steps li { padding: 0 0 .75rem .35rem; }
+.publish-steps li:has(input:checked)::marker { color: var(--studio-purple); }
+.publish-steps .step-help > summary { padding: .6rem 0; }
 .publish-steps p, .publish-confirm p, .publish-studio-note { font-size: .85rem; line-height: 1.75; }
 .publish-guide label:has(input[type="checkbox"]) { display: flex; align-items: start; gap: .5rem; font-size: .85rem; }
 .publish-guide input[type="checkbox"] { flex: 0 0 auto; margin-top: .25rem; }
@@ -1168,3 +1157,22 @@ code {
 .publish-guide dd { margin: 0; overflow-wrap: anywhere; }
 .publish-confirm { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--studio-line); }
 #publish-progress, #publish-url-status { font-size: .82rem; line-height: 1.6; overflow-wrap: anywhere; }
+
+#panel-finish { overflow-wrap: anywhere; scroll-margin-top: 9rem; }
+#finish-summary { text-wrap: balance; font-size: 1.08rem; }
+#panel-finish .completion-card { min-height: 0; }
+#panel-finish:not(.is-local) .local-instruction,
+#panel-finish.is-local .online-instruction,
+#panel-finish [hidden] { display: none; }
+.finish-fold { border-top: 1px solid var(--studio-line); }
+.finish-fold > summary, .publish-guide summary { cursor: pointer; color: var(--studio-purple); font-weight: 700; padding: .9rem 0; }
+.finish-fold > summary { font-size: .95rem; }
+.finish-note, #reset-options p { color: var(--studio-muted); font-size: .82rem; line-height: 1.65; }
+.publish-guide [aria-expanded="true"] { background: var(--studio-purple); color: white; }
+#guide-steps { margin-top: 1rem; border-top: 1px solid var(--studio-line); padding-top: 1rem; }
+.publish-guide pre { white-space: pre-wrap; }
+#panel-finish .button { white-space: normal; min-height: 44px; }
+@media (max-width: 520px) {
+  #panel-finish .completion-actions > .button { flex: 1 1 auto; }
+  #panel-finish .share-studio-card { padding: .75rem; }
+}

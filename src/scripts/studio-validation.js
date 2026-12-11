@@ -22,8 +22,9 @@ export function showValidationError(error, activateTab) {
   if (control) {
     const panel = control.closest('.editor-panel');
     if (panel) activateTab(panel.id.replace('panel-', ''));
-    const details = control.closest('details');
-    if (details) details.open = true;
+    for (let details = control.closest('details'); details; details = details.parentElement.closest('details')) {
+      details.open = true;
+    }
     control.dataset.validationError = 'true';
     control.setAttribute('aria-invalid', 'true');
     const message = document.createElement('small');
